@@ -18,3 +18,5 @@ group :development, :test do
 
   gem "dotenv-rails"
 end
+
+gem "solid_queue", "~> 1.3"
