@@ -56,6 +56,7 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   # switch queue adapter
-  config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  config.active_job.queue_adapter = :delayed_job
+  # config.active_job.queue_adapter = :solid_queue
+  # config.solid_queue.connects_to = { database: { writing: :queue } }
 end

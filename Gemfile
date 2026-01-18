@@ -20,3 +20,5 @@ group :development, :test do
 end
 
 gem "solid_queue", "~> 1.3"
+
+gem "delayed_job_active_record", "~> 4.1"
