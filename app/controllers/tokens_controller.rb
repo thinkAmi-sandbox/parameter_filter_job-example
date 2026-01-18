@@ -6,6 +6,7 @@ class TokensController < ApplicationController
     token = params[:token]
     puts "Received token in controller: #{token}"
     MyJob.perform_later({ token: token })
+    MySecretJob.perform_later({ token: token })
     head :ok
   end
 end
