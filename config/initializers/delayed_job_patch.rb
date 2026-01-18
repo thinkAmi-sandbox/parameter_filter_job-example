@@ -1,6 +1,6 @@
 Rails.application.config.after_initialize do
-  # アダプターが :delayed_job に設定されている場合のみパッチを当てる
-  if Rails.application.config.active_job.queue_adapter == :delayed_job
+  # DelayedJob の JobWrapper が存在する場合のみ、パッチを行う
+  if defined?(ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper)
     # パッチを適用する時点で対象が存在することを保証する
     # if defined?ではエラーにならないため、パッチできていないことを検知できない
     require "active_job/queue_adapters/delayed_job_adapter"

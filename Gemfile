@@ -17,6 +17,8 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   gem "dotenv-rails"
+
+  gem "rspec-rails", "~> 8.0.0"
 end
 
 gem "solid_queue", "~> 1.3"
