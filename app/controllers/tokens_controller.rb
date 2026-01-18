@@ -4,7 +4,8 @@ class TokensController < ApplicationController
 
   def create
     token = params[:token]
-    puts "Received token: #{token}"
+    puts "Received token in controller: #{token}"
+    MyJob.perform_later({ token: token })
     head :ok
   end
 end

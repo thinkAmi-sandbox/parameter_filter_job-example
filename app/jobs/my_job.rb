@@ -1,7 +1,7 @@
 class MyJob < ApplicationJob
   queue_as :default
 
-  def perform(*args)
-    # Do something later
+  def perform(payload)
+    puts "MyJob received payload: #{payload}"
   end
 end
