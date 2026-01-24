@@ -21,62 +21,79 @@ RSpec.describe "ActiveJob::LogSubscriber filtering", type: :job do
   describe "引数のフィルタリング" do
     # 参考：
     # ログの出力タイミングはエンキュー時・実行時などがあるが、ActiveJob::LogSubscriberはどちらのタイミングでも動作する
-    # そのため、エンキュー時のログだけ確認できれば、常にフィルタリングされていると判断して良いため、 perform_later だけでテストしている
     it "Stringの場合に、値はそのままであること" do
-      MyJob.perform_later("my_data")
+      perform_enqueued_jobs do
+        MyJob.perform_later("my_data")
+      end
 
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
 
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include("my_data")
     end
 
     it "Hashの場合に、tokenキーのみがフィルタリングされていること" do
-      MyJob.perform_later({ token: "PII", body: "my_data" })
+      perform_enqueued_jobs do
+        MyJob.perform_later({ token: "PII", body: "my_data" })
+      end
       
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
       
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include('token: "[FILTERED]"')
       expect(logs).to include('body: "my_data"')
     end
 
     it "ネストしたHashの場合に、tokenキーのみがフィルタリングされていること" do
-      MyJob.perform_later({ test: { token: "secret_123", body: "my_data" } })
+      perform_enqueued_jobs do
+        MyJob.perform_later({ test: { token: "secret_123", body: "my_data" } })
+      end
 
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
 
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include('token: "[FILTERED]"')
       expect(logs).to include('body: "my_data"')
     end
 
     it "ネストしたHashの場合に、tokenキーが複数ある場合、フィルタリングされ、bodyキーが存在しないこと" do
-      MyJob.perform_later({ token: { token: "secret_123", body: "my_data" } })
+      perform_enqueued_jobs do
+        MyJob.perform_later({ token: { token: "secret_123", body: "my_data" } })
+      end
 
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
 
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include('token: "[FILTERED]"')
       expect(logs).not_to include('body: "my_data"')
     end
 
     it "Arrayの要素がHashの場合に、tokenキーのみがフィルタリングされていること" do
-      MyJob.perform_later([{ token: "secret_123", body: "my_data" }])
+      perform_enqueued_jobs do
+        MyJob.perform_later([{ token: "secret_123", body: "my_data" }])
+      end
       
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
       
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include('token: "[FILTERED]"')
       expect(logs).to include('body: "my_data"')
     end
 
     it "Arrayの要素のHashがネストしている場合に、tokenキーのみがフィルタリングされること" do
-      MyJob.perform_later([{ test: { token: "secret_123", body: "public" }}])
+      perform_enqueued_jobs do
+        MyJob.perform_later([{ test: { token: "secret_123", body: "public" }}])
+      end
 
-      log_output.rewind
-      logs = log_output.read
+      logs = log_output.string
 
+      expect(logs).to include("Enqueued MyJob")
+      expect(logs).to include("Performing MyJob")
       expect(logs).to include('token: "[FILTERED]"')
       expect(logs).to include('body: "public"')
     end
