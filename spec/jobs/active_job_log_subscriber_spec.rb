@@ -19,6 +19,9 @@ RSpec.describe "ActiveJob::LogSubscriber filtering", type: :job do
   end
 
   describe "引数のフィルタリング" do
+    # 参考：
+    # ログの出力タイミングはエンキュー時・実行時などがあるが、ActiveJob::LogSubscriberはどちらのタイミングでも動作する
+    # そのため、エンキュー時のログだけ確認できれば、常にフィルタリングされていると判断して良いため、 perform_later だけでテストしている
     it "Stringの場合に、値はそのままであること" do
       MyJob.perform_later("my_data")
 
