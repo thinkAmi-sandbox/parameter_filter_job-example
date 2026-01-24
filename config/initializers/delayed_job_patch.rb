@@ -1,3 +1,17 @@
+# 以下の理由により、 after_initialize を利用
+#
+# 1. ActiveSupport.on_load(:active_job) は、ActiveJob::Base がロードされたタイミングで実行されるため
+# 今回のパッチ対象である ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper は、
+# Active Job 本体がロードされた直後に必ずしも存在するとは限らない
+# Rails のキューアダプターは、必要になるまでロードされない（Lazy Load）仕組みになっている
+# そのため、:active_job フックの時点では Delayed Job のアダプター関連のクラスがまだ読み込まれていない可能性があり、
+# その状態でパッチを当てようとするとエラーになるか、パッチが無視されるリスクがある
+#
+# 2. Rails.application.config.filter_parameters は、
+# 複数の初期化ファイル（config/initializers/filter_parameter_logging.rb など）で設定される可能性があるため
+# しかし、ActiveSupport.on_load はフレームワークのロードタイミングで実行されるため、他の初期化ファイルが実行される前である可能性がある
+# 一方、after_initialize はすべての初期化プロセス（Initializers）が完了した後に実行されるため、
+# フィルタリングするパラメータのリストが完全に確定した状態で安全に利用できる
 Rails.application.config.after_initialize do
   # DelayedJob の JobWrapper が存在する場合のみ、パッチを行う
   if defined?(ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper)
