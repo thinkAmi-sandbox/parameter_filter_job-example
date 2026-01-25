@@ -29,7 +29,7 @@ Rails.application.config.after_initialize do
         filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
 
         # どんな型が来ても "args" というキーで包むことで、ParameterFilter の再帰処理に任せる
-        filtered_arguments = filter.filter("args" => job_data["arguments"])["args"]
+        filtered_arguments = filter.filter({ args: job_data["arguments"] })[:args]
 
         "#{base_name} with arguments: #{filtered_arguments.inspect}"
       end
