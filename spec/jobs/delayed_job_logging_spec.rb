@@ -6,14 +6,6 @@ RSpec.describe MyJob, type: :job do
   let(:log_output) { StringIO.new }
   let(:logger) { ActiveSupport::Logger.new(log_output) }
 
-  # テスト環境でもパッチが動作するように手動で適用
-  before(:all) do
-    require "active_job/queue_adapters/delayed_job_adapter"
-    unless ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper.ancestors.include?(DelayedJobArgumentsFilter)
-      ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper.prepend(DelayedJobArgumentsFilter)
-    end
-  end
-
   # around フックによるアダプターの差し替えとロガーの設定
   around do |example|
     old_adapter = ActiveJob::Base.queue_adapter
